@@ -36,17 +36,9 @@ export async function searchUsers(query: string) {
     const supabase = await createClient();
     if (!supabase) return [];
 
-    let q = supabase
-      .from("profiles_with_email")
-      .select("id, full_name, email, phone")
-      .limit(20);
-
-    if (query.trim()) {
-      const term = query.trim();
-      q = q.or(`full_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%`);
-    }
-
-    const { data, error } = await q;
+    const { data, error } = await supabase.rpc("admin_search_users_with_email", {
+      p_query: query.trim(),
+    });
 
     if (error) {
       console.error("searchUsers error:", error);
